@@ -379,7 +379,7 @@ public class ApplicationGuardMiddleware
             }
 
             // If not blocked
-            if (FeatureFlags.IsDisabled(FeatureFlag.AllowAccessToAllRequests) && !ua.ToLower().Contains("roblox") && ua != Configuration.UserAgentBypassSecret && !ua.ToLower().Contains("discordbot"))
+            if (FeatureFlags.IsDisabled(FeatureFlag.AllowAccessToAllRequests) && !ua.ToLower().Contains("roblox") && !ua.ToLower().Contains("discordbot"))
             {
                 await Redirect(ctx, "/auth/home");
                 return;
