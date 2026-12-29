@@ -1,21 +1,23 @@
--- RemakeBlox - primeiro usuario (dono/administrador)
--- Execute com psql depois de aplicar api/sql/schema.sql.
+-- RemakeBlox - first user (owner/administrator)
+-- Run with psql after applying api/sql/schema.sql.
 --
--- IMPORTANTE:
--- A aplicacao usa Argon2 via Sodium (Roblox.Libraries.Password.PasswordHasher).
--- Gere um hash Argon2 valido com o proprio PasswordHasher e cole quando solicitado.
--- Nao coloque a senha em texto puro neste arquivo.
+-- IMPORTANT:
+-- The application uses Argon2 through Sodium
+-- (Roblox.Libraries.Password.PasswordHasher).
+-- Generate a valid Argon2 hash with the application's PasswordHasher
+-- and paste it when prompted. Never store a plaintext password here.
 --
--- O ID 1 deve corresponder a OwnerUserId = "1" em Roblox.Website/appsettings.json.
+-- User ID 1 must match OwnerUserId = "1" in
+-- Roblox.Website/appsettings.json.
 
-\prompt 'Cole o hash Argon2 da senha do usuario REMAKEBLOX: ' password_hash
+\prompt 'Enter the Argon2 password hash for user REMAKEBLOX: ' password_hash
 
 BEGIN;
 
 DO $$
 BEGIN
     IF EXISTS (SELECT 1 FROM public."user" WHERE id = 1 OR lower(username) = lower('REMAKEBLOX')) THEN
-        RAISE EXCEPTION 'Ja existe um usuario com ID 1 ou username REMAKEBLOX. Nenhuma alteracao foi feita.';
+        RAISE EXCEPTION 'A user with ID 1 or username REMAKEBLOX already exists. No changes were made.';
     END IF;
 END
 $$;
@@ -27,18 +29,18 @@ VALUES
     (1, 'REMAKEBLOX', :'password_hash', 1, CURRENT_TIMESTAMP,
      'Official RemakeBlox account', CURRENT_TIMESTAMP, 0, false, NULL, true);
 
--- Configuracoes iniciais da conta.
+-- Initial account settings.
 INSERT INTO public.user_settings
     (user_id, inventory_privacy, theme, gender, trade_privacy,
      trade_filter, private_message_privacy, "2020_menu_enabled")
 VALUES
     (1, 1, 1, 3, 1, 1, 1, 1);
 
--- Saldo inicial padrao do cadastro do projeto.
+-- Default signup balance.
 INSERT INTO public.user_economy (user_id, balance_robux, balance_tickets)
 VALUES (1, 100, 0);
 
--- Avatar padrao (R6/classico).
+-- Default classic (R6) avatar.
 INSERT INTO public.user_avatar
     (user_id, thumbnail_url, avatar_type, scale_height, scale_width,
      scale_head, scale_depth, scale_proportion, scale_body_type,
@@ -54,7 +56,7 @@ INSERT INTO public.user_avatar_type
 VALUES
     (1, false, 100, 100, 100, 0, 0);
 
--- Sincroniza a sequencia de IDs caso a coluna use SERIAL.
+-- Synchronize the ID sequence if the column uses SERIAL.
 SELECT setval(
     pg_get_serial_sequence('public."user"', 'id'),
     GREATEST((SELECT COALESCE(MAX(id), 1) FROM public."user"), 1),
@@ -64,5 +66,5 @@ WHERE pg_get_serial_sequence('public."user"', 'id') IS NOT NULL;
 
 COMMIT;
 
--- O dono e reconhecido pelo OwnerUserId configurado como "1".
--- Nao e necessario adicionar permissoes em user_permission para o owner.
+-- The owner is recognized through OwnerUserId set to "1".
+-- No user_permission entries are required for the owner account.
